@@ -1,0 +1,9 @@
+node_modules/
+Kaplan-*.html
+test.html
+check.mjs
+.env
+.env.*
+*.log
+.DS_Store
+__pycache__/
