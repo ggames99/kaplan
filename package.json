@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "build:web": "node build-web.mjs"
+  },
+  "dependencies": {
+    "@fontsource/heebo": "^5.3.1",
+    "@fontsource/rubik": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.170.0"
+  }
+}

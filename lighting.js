@@ -1,0 +1,11 @@
+const hemisphere = scene.children.find((o) => o.isHemisphereLight);
+for (const l of lights) l.sprite.material.opacity = 1;
+sun.position.set(-24, 42, -14);
+sun.intensity = 1.27;
+sun.color.set(0x92abf9);
+hemisphere.color.set(0xb2caff);
+hemisphere.groundColor.set(0x8191b5);
+hemisphere.intensity = 1.39;
+scene.fog.color.set(0x172444);
+scene.fog.near = 118;
+scene.fog.far = 188;
