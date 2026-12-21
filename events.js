@@ -172,7 +172,7 @@ function guestEvent() {
   $("who").textContent = "התכונן! " + guest.title + "!";
   report(
     guest.title + " לצומת. קצב הצעדה עולה ב־25% לשמונה שניות",
-    "סאטירה",
+    "אירוע חריג",
   );
   tone(540, 0.16, 0.075);
 }

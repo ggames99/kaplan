@@ -101,13 +101,14 @@ function startWave() {
   if (rush && challengeSize === 1000) voiceClip(14);
   else if (!rush && wave <= 5) voiceClip(15 + wave);
 }
+function truckDamage(scale) {
+  hp = max(0, hp - abs(speed) * scale * (vehicle().damage || 1));
+  hitTimer = 0.7;
+  say("התנגשות · נגרם נזק לרכב");
+  tone(75, 0.33, 0.3);
+}
 function impact() {
-  if (hitTimer <= 0 && abs(speed) > 2) {
-    hp -= abs(speed) * 1.5 * (vehicle().damage || 1);
-    hitTimer = 0.7;
-    say("התנגשות · נגרם נזק לרכב");
-    tone(75, 0.33, 0.3);
-  }
+  if (hitTimer <= 0 && abs(speed) > 2) truckDamage(1.5);
   speed *= -0.16;
 }
 function local(x, z) {
@@ -361,7 +362,7 @@ function crowdStep(dt) {
     let [a, b] = local(x, z);
     if (abs(a) < 1.82 * truckSize && abs(b) < 4.12 * truckSize) {
       if (abs(speed) > 3 && hitTimer <= 0) {
-        hitTimer = 0.65;
+        truckDamage(1);
         report("כתבנו מבקש להזכיר שלמשאית יש גם בלמים");
       }
       speed *= 0.83;

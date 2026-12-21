@@ -34,7 +34,7 @@ function report(s, type = "דיווח") {
   lastReport = elapsed;
   const feed = $("wire"),
     row = document.createElement("div");
-  row.className = "dispatch" + (type === "חריג" ? " urgent" : "");
+  row.className = "dispatch" + (type === "חריג" || type === "אירוע חריג" ? " urgent" : "");
   const tag = document.createElement("em"),
     stamp = document.createElement("time"),
     copy = document.createElement("div");
