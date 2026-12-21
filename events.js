@@ -148,7 +148,122 @@ for (let i = 0; i < 13; i++) {
   tires.add(puff);
   plumes.push(puff);
 }
+function createThrows(view, Vector, cameraRef, notify, beep, hurt) {
+  const layer = document.createElement("canvas");
+  layer.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+  layer.setAttribute("aria-hidden", "true");
+  view.after(layer);
+  const ctx = layer.getContext("2d");
+  let shot, delay, count;
+  const duration = 2.4;
+  function reset() {
+    shot = null;
+    count = 0;
+    delay = 11 + Math.random() * 5;
+    layer.hidden = true;
+  }
+  reset();
+  function tick(dt, crowd, truckPos, waveNum, remaining, armor) {
+    if (!shot) {
+      if (count >= 2 || remaining < 3 || (delay -= dt) > 0) return;
+      const candidates = crowd.filter(p => {
+        if (p.state !== "Walking" && p.state !== "Protesting") return false;
+        const d = Math.hypot(p.x - truckPos.x, p.z - truckPos.z);
+        return d >= 5 && d < 29;
+      });
+      if (!candidates.length) { delay = 1; return; }
+      const p = candidates[Math.floor(Math.random() * candidates.length)];
+      const fire = waveNum > 1 && Math.random() < 0.3;
+      shot = {sx:p.x, sz:p.z, x:truckPos.x, z:truckPos.z, fire, age:0,
+        name:fire ? "בקבוק תבערה" : "אבן", radius:fire ? 2.7 : 2};
+      count++;
+      delay = 15 + Math.random() * 7;
+      notify(shot.name + " בדרך! צאו מהסימון", duration);
+      beep(650, 0.16, 0.1);
+      return;
+    }
+    const s = shot;
+    const before = s.age;
+    s.age += dt;
+    if (before < duration && s.age >= duration) {
+      s.hit = Math.hypot(truckPos.x - s.x, truckPos.z - s.z) <= s.radius;
+      if (s.hit) {
+        const loss = (s.fire ? 20 : 10) * armor;
+        hurt(loss);
+        notify("פגיעה ברכב · התקינות ירדה ב־" + loss + "%", 1.6);
+      } else notify("התחמקתם!", 1);
+      beep(s.fire ? 70 : 130, 0.24, s.hit ? 0.26 : 0.08);
+    }
+    if (s.age > duration + 0.55) shot = null;
+  }
+  function draw(active) {
+    layer.hidden = !active || !shot;
+    if (layer.hidden) return;
+    const w = view.clientWidth, h = view.clientHeight;
+    if (layer.width !== w || layer.height !== h) { layer.width = w; layer.height = h; }
+    ctx.clearRect(0, 0, w, h);
+    const project = (x,y,z) => {
+      const v = new Vector(x,y,z).project(cameraRef);
+      return [(1 + v.x)*w/2, (1 - v.y)*h/2];
+    };
+    const s = shot, t = Math.min(1, s.age/duration);
+    const [cx,cy] = project(s.x,0,s.z);
+    const color = s.fire ? "#ff8534" : "#ff4545";
+    ctx.save();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color + "44";
+    ctx.beginPath();
+    for (let i=0; i<=48; i++) {
+      const a = Math.PI*i/24;
+      ctx.lineTo(...project(s.x+s.radius*Math.cos(a),0,s.z+s.radius*Math.sin(a)));
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    if (t < 1) {
+      const u = Math.max(0,(s.age-1.2)/1.2);
+      const pos = q => project(s.sx+(s.x-s.sx)*q,1.7*(1-q)+18*q*(1-q),s.sz+(s.z-s.sz)*q);
+      const [x,y] = pos(u);
+      ctx.beginPath();
+      for(let j=0;j<=8;j++) ctx.lineTo(...pos(Math.max(0,u-j*0.012)));
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(12*u);
+      ctx.fillStyle = s.fire ? "#254d37" : "#c8cbd1";
+      ctx.strokeStyle = s.fire ? "#ffc04b" : "#28242a";
+      ctx.beginPath();
+      if (s.fire) { ctx.rect(-4,-6,8,13); ctx.rect(-2,-12,4,6); }
+      else ctx.ellipse(0,0,5,4,0,0,Math.PI*2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+      const bx = Math.max(88,Math.min(w-88,cx)), by = Math.max(34,cy-50);
+      ctx.fillStyle = "#17191ef2";
+      ctx.fillRect(bx-84,by-22,168,29);
+      ctx.fillStyle = color;
+      ctx.fillRect(bx-84,by+5,168*(1-t),3);
+      ctx.textAlign = "center";
+      ctx.font = "bold 15px Arial";
+      ctx.fillStyle = "white";
+      ctx.fillText(s.name+" · "+(duration-s.age).toFixed(1)+" ש׳",bx,by-3);
+    } else {
+      const k = (s.age-duration)/0.55;
+      ctx.globalAlpha = 1-k;
+      ctx.fillStyle = s.fire ? "#ffb537" : "#ded7ca";
+      for(let j=0;j<14;j++){
+        ctx.beginPath();
+        ctx.arc(cx+Math.cos(j*2.4)*k*35,cy+Math.sin(j*2.4)*k*20-(s.fire?40:10)*k, (s.fire?9:4)*(1-k),0,Math.PI*2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  return { reset, tick, draw };
+}
+const incoming = createThrows($("view"), V, cam, say, tone, loss => { hp = max(0, hp - loss); });
 function clearIncidents() {
+  incoming.reset();
   resetUnit();
   warning.hidden = true;
   guestLeft = flameLeft = burnGlow.intensity = 0;
@@ -211,6 +326,7 @@ function douse(dt, x, z, wide) {
   }
 }
 function eventStep(dt) {
+  incoming.tick(dt, people, base, wave, time, vehicle().damage || 1);
   unitStep(dt);
   if ((guestDelay -= dt) <= 0) guestEvent();
   if (guestLeft) {

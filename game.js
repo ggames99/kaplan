@@ -288,6 +288,7 @@ function frame(now) {
   updatePhones();
 
   drawFrame();
+  incoming.draw(mode === "play");
   if (loading.isConnected) loading.remove();
   requestAnimationFrame(frame);
 }

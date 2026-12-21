@@ -361,10 +361,6 @@ function crowdStep(dt) {
     }
     let [a, b] = local(x, z);
     if (abs(a) < 1.82 * truckSize && abs(b) < 4.12 * truckSize) {
-      if (abs(speed) > 3 && hitTimer <= 0) {
-        truckDamage(1);
-        report("כתבנו מבקש להזכיר שלמשאית יש גם בלמים");
-      }
       speed *= 0.83;
       if (1.82 * truckSize - abs(a) < 4.12 * truckSize - abs(b))
         a = Math.sign(a || 1) * 1.84 * truckSize;
