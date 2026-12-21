@@ -236,6 +236,13 @@ meter::-webkit-meter-optimum-value{border-radius:0;background:var(--bar);transit
  @keyframes menuMiddle{0%,25%,68%,100%{opacity:0}33.3333%,67%{opacity:1}}
  @keyframes menuFade{0%,25%,66.6667%,100%{opacity:0}33.3333%,58.3333%{opacity:1}}
 }
+#orders #autoPolice{width:auto;margin:0 0 0 auto;font-size:.82em;height:1.85em;white-space:nowrap;margin-inline-start:auto;margin-inline-end:0}
+#orders #police output{white-space:nowrap;font-size:.87em}
+#orders #pa:disabled{opacity:.75;cursor:default}
+#orders #siren[aria-pressed=true]{color:#80e5ff}
+#orders #support{margin-top:0;padding-top:0;border-top:none}
+#orders{bottom:15%}
+@media(max-height:620px){#orders{bottom:18%}}
 </style>
 </head>
 <body>
@@ -245,11 +252,11 @@ meter::-webkit-meter-optimum-value{border-radius:0;background:var(--bar);transit
 <aside id="status"><article id="tl"></article>
 <div id="task"></div></aside><section id="guest" hidden><span id="face"></span><div><b id="who"></b><output>הקצב עולה ב־25% · <span id="boostTime"></span></output></div></section><article id="tc"></article>
 <article id="tr"><canvas id="map" width="260" height="220"></canvas><div><kbd>Tab</kbd> מפה &nbsp; <kbd>V</kbd> תצוגה</div><div><kbd>Z</kbd> תקריב &nbsp; <kbd>C</kbd> איפוס</div></article>
-<article id="orders" aria-label="פקודות לשוטרים">
-<header><svg viewBox="0 0 22 24"><path d="M11 2 20 5V12Q20 18 11 22Q2 18 2 12V5Z"/></svg>שוטרים<output id="guardState">בהמתנה</output></header>
-<button data-order="front"><kbd>3</kbd>התקדמות</button>
-<button data-order="back"><kbd>3</kbd>נסיגה</button>
-<button data-order="auto"><kbd></kbd>אוטומטי</button>
+<article id="orders" aria-label="פקודות">
+<header>פקודות<button id="autoPolice" title="החזרת השוטרים למצב אוטומטי" aria-label="שוטרים במצב אוטומטי">מצב אוטומטי</button></header>
+<button id="pa"><kbd>1</kbd>כריזה<output></output></button>
+<button id="siren"><kbd>2</kbd>סירנה<output></output></button>
+<button id="police" data-order="front"><kbd>3</kbd>שוטרים<output id="guardState"></output></button>
 <div id="support">
 <button id="mounted"><kbd>4</kbd>פרשים<output></output></button>
 <button id="special"><kbd>5</kbd>יחידה מיוחדת<output></output></button>

@@ -22,7 +22,7 @@ const toolGlyph = (name) =>
   '<svg aria-hidden="true" class="toolGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="' +
   glyphs[name] +
   '"/></svg>';
-for (const b of document.querySelectorAll("#orders button")) {
+for (const b of document.querySelectorAll("#orders button:not(#autoPolice)")) {
   b.querySelector("kbd").insertAdjacentHTML(
     "afterend",
     toolGlyph(b.dataset.order || b.id),
@@ -343,20 +343,39 @@ function settings() {
     ["חזרה", back],
   ]);
 }
-const orderButtons = Array.from($("orders").querySelectorAll("[data-order]"));
-for (const button of orderButtons) {
+function sideAction(id) {
+  if (mode !== "play") return;
+  if (id === "pa") announce();
+  if (id === "siren") {
+    siren = !siren;
+    if (siren) usedSiren = true;
+    say(siren ? "הסירנה הופעלה" : "הסירנה כובתה");
+  }
+  if (id === "police") issueOrder(guardOrder === "front" ? "back" : "front");
+  if (id === "autoPolice") issueOrder("auto");
+  refreshOrders();
+}
+for (const id of ["pa", "siren", "police", "autoPolice"]) {
+  const button = $(id);
   button.onmousedown = (e) => e.preventDefault();
-  button.onclick = () => {
-    issueOrder(button.dataset.order);
-    button.blur();
-  };
+  button.onclick = () => { sideAction(id); button.blur(); };
 }
 function refreshOrders() {
   unitHud();
   supportUI();
-  $("guardState").textContent = guardStatus;
-  for (const b of orderButtons)
-    b.setAttribute("aria-pressed", String(b.dataset.order === guardOrder));
+  $("pa").disabled = cool > 0;
+  $("pa").querySelector("output").textContent = cool > 0 ? Math.ceil(cool) + " ש׳" : "מוכן";
+  $("siren").setAttribute("aria-pressed", String(siren));
+  $("siren").querySelector("output").textContent = siren ? "פעילה" : "כבויה";
+  $("autoPolice").setAttribute("aria-pressed", String(guardOrder === "auto"));
+  const police = $("police");
+  const next = guardOrder === "front" ? "back" : "front";
+  if (police.dataset.order !== next) {
+    police.dataset.order = next;
+    police.querySelector("svg").outerHTML = toolGlyph(next);
+  }
+  police.title = guardStatus;
+  $("guardState").textContent = next === "back" ? "נסיגה" : "התקדמות";
 }
 function playUI() {
   resetFrameCounter();
@@ -442,7 +461,7 @@ onkeydown = (e) => {
     return;
   }
   if (mode !== "play") return;
-  if (/^(Digit|Numpad)3$/.test(k)) issueOrder(guardOrder === "front" ? "back" : "front");
+  if (/^(Digit|Numpad)[123]$/.test(k)) sideAction(["", "pa", "siren", "police"][Number(k.slice(-1))]);
   if (/^(Digit|Numpad)4$/.test(k)) callRiders();
   if (/^(Digit|Numpad)5$/.test(k)) callUnit();
   if (/^(Digit|Numpad)6$/.test(k)) toggleGrenade("flash");
@@ -453,12 +472,6 @@ onkeydown = (e) => {
     say("המצלמה חזרה למכת״זית", 1.1);
   }
   if (k === "KeyZ") trackPerson();
-  if (/^(Digit|Numpad)2$/.test(k)) {
-    siren = !siren;
-    if (siren) usedSiren = true;
-    say(siren ? "הסירנה הופעלה" : "הסירנה כובתה");
-  }
-  if (/^(Digit|Numpad)1$/.test(k)) announce();
   if (k === "Space") e.preventDefault();
 };
 onkeyup = (e) => (keys[e.code] = false);
@@ -650,15 +663,7 @@ function hud() {
     "<bdi>" +
     Math.round(heat) +
     "%</bdi></small>" +
-    meter(heat, heat > 75 ? "red" : "#ffad49") +
-    "<small>" +
-    toolName("siren", "<kbd>2</kbd>" + (siren ? "פעילה" : "סירנה"), siren) +
-    toolName(
-      "pa",
-      "<kbd>1</kbd>" + (cool ? Math.ceil(cool) + " ש׳" : "כריזה"),
-      cool > 0,
-    ) +
-    "</small>";
+    meter(heat, heat > 75 ? "red" : "#ffad49");
   $("msg").innerHTML =
     until > clock
       ? notice
