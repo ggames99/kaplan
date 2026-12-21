@@ -221,6 +221,21 @@ meter::-webkit-meter-optimum-value{border-radius:0;background:var(--bar);transit
 #panel.fleetSelect>button:hover{color:var(--gold)}
 #panel.fleetSelect>button svg{display:none}
 @media(max-aspect-ratio:5/4){.vehicles{grid-template-columns:repeat(2,minmax(0,1fr))}.unitArt img{max-height:13vh;object-fit:contain}.vehicles .vehicleCard{gap:.25em}}
+
+#menuPhotos{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#090d10}
+#shade:has(> #panel.main):not([style*="opacity: 0"]) > #menuPhotos{display:block}
+#menuPhotos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#menuPhotos::after{content:"";position:absolute;inset:0;background:
+ linear-gradient(270deg,#080d11fa 0%,#090e13e8 22%,#090e13a6 39%,transparent 67%),
+ linear-gradient(0deg,#05090ee8,transparent 24%,transparent 73%,#04080dd9),#060b101c}
+#menuPhotos img+img{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ /* Keep the lower photo opaque until the next has fully covered it. */
+ #menuPhotos img:nth-child(2){animation:menuMiddle 18s ease-in-out infinite}
+ #menuPhotos img:nth-child(3){animation:menuFade 18s ease-in-out 6s infinite}
+ @keyframes menuMiddle{0%,25%,68%,100%{opacity:0}33.3333%,67%{opacity:1}}
+ @keyframes menuFade{0%,25%,66.6667%,100%{opacity:0}33.3333%,58.3333%{opacity:1}}
+}
 </style>
 </head>
 <body>
@@ -246,7 +261,12 @@ meter::-webkit-meter-optimum-value{border-radius:0;background:var(--bar);transit
 </div>
 <div id="tour"><div id="pins"></div><article><em>המשחק מושהה</em><b>מפת הזירה</b></article>
 <div id="hint"><kbd>Q / E</kbd> הזזה &nbsp; • &nbsp; גלגלת לשינוי המרחק &nbsp; • &nbsp; <kbd>Tab</kbd> חזרה למשחק</div></div>
-<div id="shade"><div id="brand"></div><div id="panel"></div><div id="foot"><em>גרסה <bdi>0.26</bdi></em> &nbsp; / &nbsp; <span id="shift">משמרת לילה</span><span>תל אביב־יפו</span></div></div>
+<div id="shade">
+<div id="menuPhotos" aria-hidden="true">
+<img alt="" src="DATA_menuCrowd">
+<img alt="" src="DATA_menuPeople">
+<img alt="" src="DATA_menuFire">
+</div><div id="brand"></div><div id="panel"></div><div id="foot"><em>גרסה <bdi>0.26</bdi></em> &nbsp; / &nbsp; <span id="shift">משמרת לילה</span><span>תל אביב־יפו</span></div></div>
 <div id="loading"><b>קפלן</b><em>הזירה נטענת…</em></div><div id="error"></div>
 <section id="studio" hidden>
 <header><div><b>תקריב דמויות</b><br><em>קפלן</em> &nbsp; / &nbsp; סיבוב הדמויות בעזרת <kbd>Q / E</kbd></div><button id="closeStudio">חזרה לתפריט</button></header>
