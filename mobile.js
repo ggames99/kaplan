@@ -1,0 +1,115 @@
+// Mouse and keyboard remain available on hybrid devices.
+const touchLayout = matchMedia("(pointer: coarse), (max-width: 600px), (max-height: 520px) and (max-width: 1050px)");
+if (touchLayout.matches) {
+  quality = 0.84;
+  renderer.shadowMap.enabled = false;
+  resize();
+}
+const held = new Map();
+let wideJet = false;
+$("hud").insertAdjacentHTML("beforeend", `
+<div id="mobile">
+ <div id="strip"><button id="halt" aria-label="השהיה">Ⅱ</button>
+ <div id="numbers"></div><button id="atlas">מפה</button></div>
+ <div id="stick" role="group" aria-label="נהיגה"><i></i></div>
+ <div id="drive"><button id="spray">ממוקד</button><button id="stopVan">בלם</button><button id="fill">מילוי</button></div>
+</div>`);
+$("tour").insertAdjacentHTML("beforeend",'<button id="leaveMap">חזרה למשחק</button>');
+$("halt").onclick = pause;
+$("atlas").onclick = enterMap;
+$("leaveMap").onclick = resume;
+$("spray").onclick = () => {
+  wideJet = !wideJet;
+  $("spray").textContent = wideJet ? "רחב" : "ממוקד";
+  $("spray").setAttribute("aria-pressed", String(wideJet));
+  if (fire) fire = wideJet ? 2 : 1;
+};
+function mobileStatus(){
+  if (!touchLayout.matches) return;
+  const t = Math.ceil(time);
+  $("numbers").innerHTML = "<div>גל "+wave+"　<bdi>"+Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+"</bdi>　חצו "+crossed+"/"+(career.hard?10:30)+"　ניקוד "+score+"</div>"+
+    "<div>מים "+Math.ceil(water)+"%　<em>"+(lock?"קירור":"חום "+Math.ceil(heat)+"%")+"</em>　רכב "+Math.ceil(hp)+"%</div>";
+  $("fill").disabled = !supply();
+}
+function releaseControl(id){
+  const control = held.get(id);
+  held.delete(id);
+  if (control === "view") {
+    fire = 0;
+    $("cursor").classList.remove("aiming");
+  } else if (control === "stick"){
+    keys.KeyW = keys.KeyS = keys.KeyA = keys.KeyD = false;
+    $("stick").firstChild.style.transform = "";
+  } else if (control) keys[control] = false;
+}
+function mobileReset(){
+  for(const id of held.keys()) releaseControl(id);
+}
+addEventListener("resize", mobileReset);
+addEventListener("blur", mobileReset);
+function bindHold(element, control){
+  const node = $(element);
+  function move(e){
+    if(held.get(e.pointerId)!==control) return;
+    if(control === "view"){
+      onmousemove(e);
+    } else if(control === "stick"){
+      const box = node.getBoundingClientRect();
+      const x = (e.clientX-box.left)/box.width*2-1;
+      const y = (e.clientY-box.top)/box.height*2-1;
+      const scale = box.width*.29/Math.max(1,Math.hypot(x,y));
+      node.firstChild.style.transform = "translate("+x*scale+"px,"+y*scale+"px)";
+      keys.KeyW=y<-.23; keys.KeyS=y>.23;
+      keys.KeyA=x<-.28; keys.KeyD=x>.28;
+    }
+  }
+  node.addEventListener("pointerdown",e=>{
+    if(!touchLayout.matches || mode!=="play" || (element==="view" && e.pointerType==="mouse")) return;
+    e.preventDefault();
+    if([...held.values()].includes(control)) return;
+    node.setPointerCapture(e.pointerId);
+    held.set(e.pointerId,control);
+    move(e);
+    if(control==="view"){
+      if(selectedGrenade){
+        deployGrenade();
+        releaseControl(e.pointerId);
+      } else {
+        $("cursor").classList.add("aiming");
+        fire=wideJet?2:1;
+      }
+    } else if(control!=="stick") keys[control]=true;
+  });
+  node.addEventListener("pointermove",move);
+  for(const event of ["pointerup","pointercancel","lostpointercapture"])
+    node.addEventListener(event,e=>{if(held.get(e.pointerId)===control) releaseControl(e.pointerId)});
+}
+bindHold("view","view");
+bindHold("stick","stick");
+bindHold("stopVan","Space");
+bindHold("fill","KeyR");
+function mobileHelp(){
+  menu("איך משחקים",`שמרו על הקו הכחול במשך עשרה גלים. אם ${career.hard?10:30} מפגינים יחצו אותו או שהרכב יושבת, המשמרת תסתיים. מומלץ לסובב את הטלפון לרוחב.
+  <dl><dt>נהיגה</dt><dd>גררו את העיגול השמאלי למעלה או למטה לנסיעה, ולצדדים להיגוי. החזיקו בבלם לעצירה.</dd>
+  <dt>התזה</dt><dd>געו בכביש וגררו לכיוון הקהל. שחררו לקירור. עברו בין זרם ממוקד לרחב בכפתור מימין. אפשר לנהוג ולהתיז יחד.</dd>
+  <dt>פקודות</dt><dd>הפעילו כריזה, סירנה ותגבורת בסרגל התחתון. לחצו שוב על שוטרים לנסיגה. בחרו רימון וגעו בכביש להטלה או שוב בכפתור לביטול.</dd>
+  <dt>אספקה</dt><dd>סעו לאזור הירוק מאחורי הקו והחזיקו במילוי כדי לחדש מים ולתקן את הרכב.</dd>
+  <dt>מפה</dt><dd>פתחו את המפה וגררו כדי לאתר את התחנה. המשחק ייעצר עד החזרה לזירה.</dd></dl>`,[["חזרה",back]]);
+}
+// Pan the paused map without engaging the water cannon.
+let panOrigin;
+$("view").addEventListener("pointerdown",e=>{
+  if(mode!=="map" || e.pointerType==="mouse" || !touchLayout.matches) return;
+  e.preventDefault();
+  $("view").setPointerCapture(e.pointerId);
+  panOrigin={id:e.pointerId,x:e.clientX,y:e.clientY,u:shiftU,v:shiftV};
+});
+$("view").addEventListener("pointermove",e=>{
+  if(mode!=="map" || panOrigin?.id!==e.pointerId) return;
+  const units=cam.top*2/innerHeight;
+  shiftU=clamp(panOrigin.u-(e.clientX-panOrigin.x)*units,-43,43);
+  shiftV=clamp(panOrigin.v-(e.clientY-panOrigin.y)*units,-23,23);
+});
+$("view").addEventListener("lostpointercapture",e=>{
+  if(panOrigin?.id===e.pointerId) panOrigin=null;
+});

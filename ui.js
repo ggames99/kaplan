@@ -95,6 +95,7 @@ for (let name of ["dust", "scratches"]) {
   );
 }
 function menu(title, content, items) {
+  mobileReset();
   stopVoice();
   keys = {};
   jet = fire = 0;
@@ -245,6 +246,7 @@ function back() {
   else home();
 }
 function help() {
+  if (touchLayout.matches) return mobileHelp();
   menu(
     "איך משחקים",
     `המפגינים מגיעים מלפנים בלבד, לאורך קפלן. שמרו על הקו הכחול במשך עשרה גלים של ${waveSizes.map(crowdNumber).join(" / ")} מפגינים. המשמרת מסתיימת אם ${career.hard ? 10 : 30} מפגינים חוצים את הקו או אם המכת״זית מושבתת.
@@ -320,7 +322,7 @@ function settings() {
           quality = 1;
           auto = true;
         }
-        renderer.shadowMap.enabled = quality > 0.7;
+        renderer.shadowMap.enabled = quality > 0.7 && !(auto && touchLayout.matches);
         resize();
         settings();
       },
@@ -416,6 +418,7 @@ function pause() {
 }
 let tourZoom = 44;
 function enterMap() {
+  mobileReset();
   overview = true;
   backU = shiftU;
   backV = shiftV;
@@ -483,6 +486,7 @@ onblur = () => {
 };
 oncontextmenu = (e) => e.preventDefault();
 onmousemove = (e) => {
+  if (e.type === "mousemove" && [...held.values()].includes("view")) return;
   if (!dragging && $("orders").contains(e.target)) return;
   if (dragging) {
     shiftU -= (e.movementX * cam.top * 2) / innerHeight;
@@ -515,6 +519,7 @@ $("view").onmousedown = (e) => {
   }
 };
 onmouseup = () => {
+  if ([...held.values()].includes("view")) return;
   fire = 0;
   dragging = false;
 };
@@ -575,6 +580,7 @@ function mapPins() {
   }
 }
 function hud() {
+  mobileStatus();
   $("wireClock").textContent = clockText();
   refreshOrders();
   $("tl").innerHTML =

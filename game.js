@@ -70,6 +70,10 @@ function camera(dt) {
     }
   }
   span = min(span * max(1, 1.54 / cam.aspect), 58.7, 93.8 / cam.aspect);
+  if (touchLayout.matches && mode !== "studio") {
+    span = min(span * (cam.aspect < 1 ? 1.42 : 1), 92 / cam.aspect, 57);
+    if (mode === "play" && !overview) v += span * 0.035;
+  }
   const w = span * cam.aspect;
   u = clamp(u, -46.94 + w * 0.5, 46.94 - w * 0.5);
   v = clamp(v, -29.38 + span * 0.5, 29.38 - span * 0.5);
@@ -255,7 +259,7 @@ function frame(now) {
     if (slow > 1.1) {
       quality -= 0.16;
       slow = 0;
-      renderer.shadowMap.enabled = quality > 0.7;
+      renderer.shadowMap.enabled = quality > 0.7 && !(auto && touchLayout.matches);
       resize();
     }
   }

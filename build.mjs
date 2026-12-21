@@ -19,6 +19,7 @@ const parts = [
   "lighting",
   "events",
   "career",
+  "mobile",
   "game",
 ];
 const js = parts.map((part) => read(part + ".js")).join("\n");
@@ -90,7 +91,7 @@ const licenses = ["three", "@fontsource/heebo", "@fontsource/rubik"]
   .join("");
 writeFileSync(
   "Kaplan-026.html",
-  page.replace("GAMECODE", () => bundle.replaceAll("</script", "<\\/script")) +
+  page.replace("</style>", () => read("mobile.css") + "</style>").replace("GAMECODE", () => bundle.replaceAll("</script", "<\\/script")) +
     "\n<!--" +
     licenses +
     "-->",

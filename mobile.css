@@ -1,0 +1,51 @@
+#mobile,#leaveMap{display:none}
+@media (pointer:coarse),(max-width:600px),(max-height:520px) and (max-width:1050px){
+ body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;--dock:60px}
+ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ #view,#mobile,#orders,#tour{touch-action:none}
+ #panel.main,#panel:not(.main){width:min(94vw,600px);max-height:94dvh;right:50%;transform:translate(50%,-50%);padding:12px;font-size:14px;overflow:auto;overscroll-behavior:contain}
+ #panel.main{width:min(85vw,310px);right:6%;transform:translateY(-50%)}
+ #panel.main button,#panel:not(.main) button{min-height:44px;height:auto;padding-block:7px;width:100%;margin-top:5px;white-space:normal}
+ #panel.main h1{font-size:clamp(48px,16vh,96px)}
+ #panel.main .logo{margin-bottom:10px}
+ #foot,#brand,#hint,#hud>:is(#news,#tr,#tc,#bl,#br,#status,#dials),#cursor:not(.aiming){display:none}
+ #panel.fleetSelect:not(.main){width:min(96vw,900px);font-size:13px}
+ #panel.fleetSelect h2{font-size:1.5em}
+ .vehicles{gap:6px}
+ .vehicles .vehicleCard{padding:7px;gap:4px}
+ .unitArt img{max-height:16vh;object-fit:contain}
+ #mobile{display:block}
+ #mobile button,#leaveMap{pointer-events:auto;clip-path:none;transform:none;justify-content:center;gap:0;margin:0;background:#101c26ed;border:1px solid #a5c6d666;border-radius:9px;color:white;font:700 13px Heebo,Arial;padding:0 6px;width:auto;height:44px;min-width:44px;touch-action:none}
+ #mobile button:active,#mobile button[aria-pressed=true]{background:#a86714}
+ #mobile button:disabled{opacity:.48}
+ #strip{position:absolute;inset:4px 7px auto;display:flex;align-items:start;justify-content:space-between}
+ #mobile #halt{font:bold 18px Arial;color:var(--gold)}
+ #numbers{font-size:13px;text-align:center;line-height:18px;padding:4px 10px;background:#07131feb;color:white;border-radius:9px;border-bottom:2px solid var(--gold)}
+ #numbers div+div{color:#87e2ff}
+ #hud #orders{position:absolute;inset:auto 4px 4px;width:auto;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;background:none;border:none;box-shadow:none}
+ #orders header{display:flex;order:8;font-size:0;margin:0;gap:0}
+ #orders #support{display:contents}
+ #orders kbd,#orders header svg{display:none}
+ #hud #orders button,#hud #orders #autoPolice{min-width:0;width:100%;height:var(--dock);font:700 12px/1.1 Heebo,Arial;padding:2px 0;margin:0;flex-direction:column;justify-content:center;align-items:center;gap:2px;white-space:normal;text-align:center;border-radius:7px;background-color:#101c26ef;touch-action:none}
+ #hud #orders #autoPolice{order:8;color:var(--gold)}
+ #hud #orders button output{margin:0;font-size:11px}
+ #hud #orders button svg{height:17px;width:18px;flex:none}
+ #stick,#drive{position:absolute;bottom:calc(var(--dock) + 14px);pointer-events:auto}
+ #stick{left:15px;width:clamp(88px,26vh,122px);aspect-ratio:1;border:2px solid #cfeaff99;background:radial-gradient(#162f4780,#08111fd4);border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 5px #ffffff10;touch-action:none}
+ #stick i{width:43%;height:43%;border-radius:50%;background:radial-gradient(circle at 45% 30%,#ffdd93,#d28a24);border:2px solid #ffe2a5;pointer-events:none}
+ #drive{right:8px;display:grid;grid-template-columns:repeat(2,49px);gap:4px}
+ #mobile #spray{grid-column:span 2;color:#8ee4ff}
+ #leaveMap{display:flex;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);padding:0 18px}
+ #hud #guest:not([hidden]){top:54px;left:50%;transform:translateX(-50%);width:210px;padding:4px}
+ #hud #face{width:38px;height:38px}
+ #hud #msg{bottom:calc(var(--dock) + 12px);max-width:calc(100% - 235px);text-align:center;white-space:normal;font-size:12px}
+ #hud #cursor.aiming{display:grid}
+}
+@media(max-width:600px) and (orientation:portrait){
+ body{--dock:59px}
+ #panel.main{right:50%;transform:translate(50%,-50%)}
+ #hud #orders{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #stick,#drive{bottom:140px}
+ #hud #msg{bottom:270px;max-width:90%}
+ #numbers{font-size:11px;padding:4px}
+}

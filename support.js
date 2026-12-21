@@ -477,7 +477,7 @@ function toggleGrenade(kind) {
   pointGrenade();
   say(
     (smoke ? "רימון עשן" : "רימון הלם") +
-      " · בחרו יעד בכביש · לחיצה ימנית לביטול",
+      (touchLayout.matches ? " · נגיעה בכביש לבחירת יעד" : " · בחרו יעד בכביש · לחיצה ימנית לביטול"),
     2,
   );
   supportUI();
