@@ -113,3 +113,36 @@ $("view").addEventListener("pointermove",e=>{
 $("view").addEventListener("lostpointercapture",e=>{
   if(panOrigin?.id===e.pointerId) panOrigin=null;
 });
+
+// Keep the existing menu, map or game state, including a manual pause.
+const portraitPhone = matchMedia("(orientation: portrait) and (pointer: coarse), (orientation: portrait) and (hover: none) and (max-width: 960px)");
+const rotatePhone = $("rotatePhone");
+let orientationHold = false;
+let restoreAudio = false;
+rotatePhone.addEventListener("cancel", event => event.preventDefault());
+function syncOrientation() {
+  if (orientationHold === portraitPhone.matches) return;
+  orientationHold = portraitPhone.matches;
+  mobileReset();
+  panOrigin = null;
+  keys = {};
+  dragging = false;
+  fire = jet = 0;
+  if (orientationHold) {
+    rotatePhone.showModal();
+    restoreAudio = ac?.state === "running";
+    if (restoreAudio) ac.suspend().catch(()=>{});
+  } else {
+    rotatePhone.close();
+    resize();
+    prev = performance.now();
+    if (restoreAudio) ac.resume().catch(()=>{});
+    restoreAudio = false;
+  }
+}
+portraitPhone.addEventListener("change", syncOrientation);
+onresize = () => {
+  syncOrientation();
+  if (!orientationHold) resize();
+};
+syncOrientation();

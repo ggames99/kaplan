@@ -254,6 +254,24 @@ meter::-webkit-meter-optimum-value{border-radius:0;background:var(--bar);transit
 </style>
 </head>
 <body>
+<dialog id="rotatePhone" aria-labelledby="rotateTitle" aria-describedby="rotateNote" dir="rtl">
+  <div class="rotateCard">
+    <svg viewBox="0 0 124 116" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+      <g opacity=".42">
+        <rect x="6" y="5" width="54" height="100" rx="10" stroke-dasharray="6 6"/>
+        <path d="M29 13h8"/>
+      </g>
+      <g class="rotatingDevice">
+        <rect x="18" y="57" width="100" height="54" rx="10" fill="#08111d"/>
+        <path d="M110 80v8"/>
+      </g>
+      <path d="M74 18q22 1 26 23" stroke-width="6"/>
+      <path d="m89 36 20-6-5 20z" fill="currentColor" stroke="none"/>
+    </svg>
+    <div id="rotateTitle">סובבו את הטלפון <strong>לרוחב</strong></div>
+    <div id="rotateNote">המשחק זמין במצב אופקי בלבד</div>
+  </div>
+</dialog>
 <canvas id="view" aria-label="זירת המשחק בצומת קפלן"></canvas>
 <div hidden><img id="van0" src="DATA_van0"><img id="van1" src="DATA_van1"><img id="van2" src="DATA_van2"><img id="van3" src="DATA_van3"></div>
 <div id="hud"><canvas id="dials" width="600" height="218"></canvas>

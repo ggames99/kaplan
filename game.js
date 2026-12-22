@@ -238,6 +238,11 @@ let prev = performance.now(),
   slow = 0,
   nextHUD = 0;
 function frame(now) {
+  if (orientationHold && !loading.isConnected) {
+    prev = now;
+    requestAnimationFrame(frame);
+    return;
+  }
   let raw = (now - prev) / 1000,
     dt = min(0.1, raw);
   prev = now;

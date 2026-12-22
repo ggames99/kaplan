@@ -434,6 +434,7 @@ function enterMap() {
   $("view").style.cursor = "default";
 }
 onkeydown = (e) => {
+  if (orientationHold) return;
   if (e.code === "Tab" && (mode === "map" || mode === "play")) {
     e.preventDefault();
     if (!e.repeat) {
@@ -524,6 +525,7 @@ onmouseup = () => {
   dragging = false;
 };
 onwheel = (e) => {
+  if (orientationHold) return;
   if (mode === "map")
     tourZoom = clamp(tourZoom + Math.sign(e.deltaY) * 3, 18, 54);
   if (mode === "play") zoom = clamp(zoom + Math.sign(e.deltaY) * 2, 5.6, 53);
