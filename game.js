@@ -238,12 +238,14 @@ let prev = performance.now(),
   slow = 0,
   nextHUD = 0;
 function frame(now) {
-  if (orientationHold && !loading.isConnected) {
+  // Also catch viewport changes when the browser misses a resize event.
+  syncOrientation();
+  if (orientationHold) {
     prev = now;
     requestAnimationFrame(frame);
     return;
   }
-  let raw = (now - prev) / 1000,
+  let raw = Math.max(0, now - prev) / 1000,
     dt = min(0.1, raw);
   prev = now;
   if (mode === "play" && rush) {
