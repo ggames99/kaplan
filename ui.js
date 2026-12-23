@@ -132,6 +132,7 @@ function menu(title, content, items) {
       "</span>" +
       '<span aria-hidden="true">‹</span>';
     o.onclick = () => {
+      if ((!title && i === 0) || fn === resume || o.classList.contains("vehicleCard")) requestGameScreen();
       if (window.AudioContext) {
         audio();
         tone(600, 0.08, 0.12);
@@ -677,7 +678,9 @@ function hud() {
     until > clock
       ? notice
       : supply()
-        ? "החזיקו <kbd>R</kbd> למילוי ולתיקון"
+        ? mobileDevice.matches
+          ? (water < 100 ? "מילוי מים אוטומטי" : "מכל המים מלא") + " · החזיקו לתיקון"
+          : "החזיקו <kbd>R</kbd> למילוי ולתיקון"
         : water < 20
           ? "מפלס המים נמוך · חזרו לתחנת האספקה"
           : "";

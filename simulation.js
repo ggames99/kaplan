@@ -163,8 +163,13 @@ function drive(dt) {
     o.wheel.rotation.x -= (speed * dt) / (0.58 * truckSize);
     if (o.z < 0) o.pivot.rotation.y = steer;
   }
-  if (supply() && key("R")) {
-    water = min(100, water + dt * 32);
+  serviceTruck(dt);
+}
+function serviceTruck(dt) {
+  if (!supply()) return;
+  const manual = key("R");
+  if (mobileDevice.matches || manual) water = min(100, water + dt * 32);
+  if (manual) {
     hp = min(100, hp + dt * 6 * repair);
     heat = max(0, heat - dt * 40);
   }

@@ -31,6 +31,8 @@ function mobileStatus(){
   $("numbers").innerHTML = "<div>גל "+wave+"　<bdi>"+Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+"</bdi>　חצו "+crossed+"/"+(career.hard?10:30)+"　ניקוד "+score+"</div>"+
     "<div>מים "+Math.ceil(water)+"%　<em>"+(lock?"קירור":"חום "+Math.ceil(heat)+"%")+"</em>　רכב "+Math.ceil(hp)+"%</div>";
   $("fill").disabled = !supply();
+  const label = mobileDevice.matches ? "תיקון" : "מילוי";
+  if ($("fill").textContent !== label) $("fill").textContent = label;
 }
 const stickDirection = new T.Vector2();
 const impactPoint = new V();
@@ -119,7 +121,7 @@ function mobileHelp(){
   <dl><dt>נהיגה</dt><dd>גררו את העיגול השמאלי למעלה או למטה לנסיעה, ולצדדים להיגוי. החזיקו בבלם לעצירה.</dd>
   <dt>התזה</dt><dd>גררו את הג׳ויסטיק הכחול לכיוון הקהל כדי להתיז. ככל שתגררו רחוק יותר, הטווח יגדל. אפשר גם לגעת ישירות בכביש. שחררו לקירור. עברו בין זרם ממוקד לרחב בכפתור מימין. אפשר לנהוג ולהתיז יחד.</dd>
   <dt>פקודות</dt><dd>הפעילו כריזה, סירנה ותגבורת בסרגל התחתון. לחצו שוב על שוטרים לנסיגה. בחרו רימון וגעו בכביש להטלה או שוב בכפתור לביטול.</dd>
-  <dt>אספקה</dt><dd>סעו לאזור הירוק מאחורי הקו והחזיקו במילוי כדי לחדש מים ולתקן את הרכב.</dd>
+  <dt>אספקה</dt><dd>${mobileDevice.matches ? "באזור הירוק מאחורי הקו המים מתמלאים אוטומטית. החזיקו בכפתור התיקון לתיקון הרכב ולקירור המשאבה." : "סעו לאזור הירוק מאחורי הקו והחזיקו במילוי כדי לחדש מים ולתקן את הרכב."}</dd>
   <dt>מפה</dt><dd>פתחו את המפה וגררו כדי לאתר את התחנה. המשחק ייעצר עד החזרה לזירה.</dd></dl>`,[["חזרה",back]]);
 }
 // Pan the paused map without engaging the water cannon.
@@ -173,24 +175,68 @@ onresize = () => {
 };
 syncOrientation();
 
-// Request immersive mode on rotation where allowed, otherwise use the next tap.
-function mobileFullscreen() {
+// Chrome requires a fresh user gesture. Keep a manual retry until entry is confirmed.
+const appDisplay = matchMedia("(display-mode: fullscreen), (display-mode: standalone)");
+const mobileDevice = matchMedia("(pointer: coarse), (hover: none) and (max-width: 1200px)");
+const inFullView = () => !!(document.fullscreenElement || document.webkitFullscreenElement ||
+  appDisplay.matches || navigator.standalone);
+let enteringFull = false;
+let retryOnTurn = false;
+let fullNoticeTimer;
+const fullNotice = document.createElement("div");
+fullNotice.id = "fullNotice";
+fullNotice.setAttribute("role","status");
+document.body.append(fullNotice);
+for (const [parent,id] of [["shade","fullStart"],["strip","fullPlay"]]) {
+  const button = document.createElement("button");
+  button.id = id;
+  button.setAttribute("aria-label","מסך מלא");
+  button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>מסך מלא</span>';
+  button.onclick = () => requestGameScreen(true);
+  $(parent).append(button);
+}
+function updateFullView() {
+  const full = inFullView();
+  document.body.classList.toggle("offerFull",mobileDevice.matches && !full);
+  if (full) {
+    retryOnTurn = false;
+    fullNotice.textContent = "";
+  }
+}
+async function mobileFullscreen(){
   const root = document.documentElement;
-  if (!root.requestFullscreen || !document.fullscreenEnabled)
-    return Promise.reject(new Error("Fullscreen unavailable"));
-  return root.requestFullscreen({navigationUI:"hide"});
+  if (root.requestFullscreen && document.fullscreenEnabled !== false)
+    return root.requestFullscreen({navigationUI:"hide"});
+  if (root.webkitRequestFullscreen) return root.webkitRequestFullscreen();
+  throw new Error("Fullscreen unavailable");
 }
-let needsFullscreen = true;
-function tryLandscapeFullscreen(event) {
-  if (!needsFullscreen || document.fullscreenElement || innerWidth<=innerHeight ||
-      !matchMedia("(pointer:coarse)").matches || document.hidden) return;
-  if (event && event.type==="pointerup" && event.pointerType!=="touch") return;
-  if (event && event.target.closest?.("button")?.textContent.includes("מסך מלא")) return;
-  if (event) needsFullscreen = false;
-  mobileFullscreen().then(()=>{needsFullscreen=false}).catch(()=>{});
+async function requestGameScreen(explicit=false) {
+  if (!mobileDevice.matches || orientationHold || enteringFull || inFullView() || document.hidden) return;
+  enteringFull = true;
+  try {
+    await mobileFullscreen();
+  } catch {
+    if (explicit) {
+      fullNotice.textContent = "הדפדפן חסם מסך מלא. נסו להתקין את המשחק דרך ״הוספה למסך הבית״ ולפתוח מהסמל.";
+      clearTimeout(fullNoticeTimer);
+      fullNoticeTimer = setTimeout(()=>fullNotice.textContent="",6000);
+    }
+  } finally {
+    enteringFull = false;
+    updateFullView();
+  }
 }
-addEventListener("pointerup",tryLandscapeFullscreen,true);
+for (const e of ["fullscreenchange","webkitfullscreenchange","pageshow","resize"])
+  window.addEventListener(e,updateFullView);
+appDisplay.addEventListener("change",updateFullView);
+mobileDevice.addEventListener("change",updateFullView);
 portraitPhone.addEventListener("change",()=>{
-  if (portraitPhone.matches) needsFullscreen=true;
-  else tryLandscapeFullscreen();
+  retryOnTurn = !portraitPhone.matches && mode === "play" && !inFullView();
 });
+$("view").addEventListener("pointerup",()=>{
+  if (retryOnTurn) {
+    retryOnTurn = false;
+    requestGameScreen();
+  }
+});
+updateFullView();

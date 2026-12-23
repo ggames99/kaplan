@@ -113,3 +113,17 @@ body:has(#rotatePhone[open]) #view{object-fit:cover}
   #hud #guest:not([hidden])~#msg{top:121px}
   #numbers{left:50%}
 }
+#fullStart,#mobile #fullPlay,#fullNotice:empty{display:none}
+#fullNotice{position:fixed;z-index:10;top:16%;left:50%;transform:translateX(-50%);width:min(88vw,400px);padding:12px;background:#091523f5;color:white;font-size:14px;pointer-events:none;text-align:center;border-bottom:2px solid var(--gold)}
+@media(orientation:landscape){
+ .offerFull #shade:has(#panel.main) #fullStart,.offerFull #mobile #fullPlay{
+   display:flex;align-items:center;justify-content:center;position:absolute;top:10px;left:10px;
+   width:auto;min-height:44px;gap:7px;padding:0 12px;margin:0;border-radius:8px;
+   color:var(--gold);background:#091523f5;border:1px solid #ffbc48aa;
+   font:700 14px Heebo,Arial;clip-path:none;transform:none;
+ }
+ .offerFull #mobile #fullPlay{top:0;left:100px;padding:0 9px;font-size:12px}
+ #fullStart span,#fullPlay span{font:inherit;margin:0}
+}
+@media(max-width:740px){#mobile #fullPlay span{display:none}}
+@media(max-width:615px){.offerFull #mobile #fullPlay{left:0;top:49px}}

@@ -16,5 +16,8 @@ for (const dir of ["assets", "maps"]) {
     copyFileSync(path, "dist/" + path);
   }
 }
+for (const file of ["manifest.webmanifest","kaplan-192.png","kaplan-512.png"])
+  copyFileSync(file,"dist/"+file);
+page = page.replace("</head>",'<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./kaplan-192.png"></head>');
 writeFileSync("dist/index.html", page);
 writeFileSync("dist/.nojekyll", "");
