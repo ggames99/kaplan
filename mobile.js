@@ -146,3 +146,25 @@ onresize = () => {
   if (!orientationHold) resize();
 };
 syncOrientation();
+
+// Request immersive mode on rotation where allowed, otherwise use the next tap.
+function mobileFullscreen() {
+  const root = document.documentElement;
+  if (!root.requestFullscreen || !document.fullscreenEnabled)
+    return Promise.reject(new Error("Fullscreen unavailable"));
+  return root.requestFullscreen({navigationUI:"hide"});
+}
+let needsFullscreen = true;
+function tryLandscapeFullscreen(event) {
+  if (!needsFullscreen || document.fullscreenElement || innerWidth<=innerHeight ||
+      !matchMedia("(pointer:coarse)").matches || document.hidden) return;
+  if (event && event.type==="pointerup" && event.pointerType!=="touch") return;
+  if (event && event.target.closest?.("button")?.textContent.includes("מסך מלא")) return;
+  if (event) needsFullscreen = false;
+  mobileFullscreen().then(()=>{needsFullscreen=false}).catch(()=>{});
+}
+addEventListener("pointerup",tryLandscapeFullscreen,true);
+portraitPhone.addEventListener("change",()=>{
+  if (portraitPhone.matches) needsFullscreen=true;
+  else tryLandscapeFullscreen();
+});

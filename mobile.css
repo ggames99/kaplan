@@ -36,10 +36,19 @@
  #drive{right:8px;display:grid;grid-template-columns:repeat(2,49px);gap:4px}
  #mobile #spray{grid-column:span 2;color:#8ee4ff}
  #leaveMap{display:flex;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);padding:0 18px}
- #hud #guest:not([hidden]){top:54px;left:50%;transform:translateX(-50%);width:210px;padding:4px}
  #hud #face{width:38px;height:38px}
- #hud #msg{bottom:calc(var(--dock) + 12px);max-width:calc(100% - 235px);text-align:center;white-space:normal;font-size:12px}
- #hud #cursor.aiming{display:grid}
+
+ #mobile #halt{position:absolute;left:50px;top:0}
+ #numbers{position:absolute;left:50%;transform:translateX(-50%)}
+ #atlas{position:absolute;left:0}
+ #hud #guest:not([hidden]),#hud #msg{position:absolute;inset:6px 7px auto auto;transform:none;width:222px;box-sizing:border-box;border-radius:7px;background:#081523f5;text-align:right;box-shadow:0 3px 12px #0006}
+ #hud #guest:not([hidden]){padding:6px 8px;border:1px solid #acc8e34d;border-right:3px solid #ffbf43;gap:9px;height:62px}
+ #hud #guest #face{height:46px;width:46px;border-radius:5px}
+ #guest #who{font-size:13px;margin:0 0 3px;line-height:1.13}
+ #guest output{font-size:12px}
+ #hud #msg{white-space:normal;font-size:13px;padding:7px 10px;border-right:3px solid #ffbc42}
+ #hud #guest:not([hidden])~#msg{top:73px}
+  #hud #cursor.aiming{display:grid}
 }
 @media(max-width:600px) and (orientation:portrait){
  body{--dock:59px}
@@ -87,3 +96,14 @@
   }
 }
 body:has(#rotatePhone[open]) #view{object-fit:cover}
+@media (orientation:landscape) and (max-width:700px) {
+  #numbers{left:calc(50% - 50px);font-size:11px;padding-inline:5px;white-space:nowrap}
+  #hud #msg,#hud #guest:not([hidden]){width:min(222px,35vw);white-space:normal}
+  #guest #who{font-size:12px}
+  #guest output{font-size:11px}
+}
+@media (orientation:landscape) and (max-width:530px) {
+  #hud #guest:not([hidden]),#hud #msg{top:55px;width:200px}
+  #hud #guest:not([hidden])~#msg{top:121px}
+  #numbers{left:50%}
+}

@@ -332,11 +332,11 @@ function settings() {
       () => {
         (document.fullscreenElement
           ? document.exitFullscreen()
-          : document.documentElement.requestFullscreen()
+          : mobileFullscreen()
         )
           .then(settings)
           .catch(() =>
-            menu("מסך מלא", "אפשר לעבור למסך מלא במקש <kbd>F11</kbd>.", [
+            menu("מסך מלא", touchLayout.matches ? "הדפדפן לא אפשר מעבר למסך מלא." : "אפשר לעבור למסך מלא במקש <kbd>F11</kbd>.", [
               ["חזרה", settings],
             ]),
           );
