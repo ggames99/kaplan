@@ -146,26 +146,15 @@ $("view").addEventListener("lostpointercapture",e=>{
 const portraitPhone = matchMedia("(orientation: portrait) and (pointer: coarse), (orientation: portrait) and (hover: none) and (max-width: 960px)");
 const phoneInput = matchMedia("(pointer: coarse), (hover: none) and (max-width: 960px)");
 const rotatePhone = $("rotatePhone");
-const continueButton = document.createElement("button");
-continueButton.id = "continueGame";
-continueButton.type = "button";
-continueButton.textContent = "המשך למשחק";
-continueButton.style.cssText = "display:block;margin:12px auto 0;padding:8px 20px;min-height:44px;width:auto;border:0;border-radius:8px;background:#ffbc18;color:#08111d;font:700 17px Heebo,Arial;touch-action:manipulation";
-$("rotateNote").textContent = "מומלץ לשחק לרוחב. אם המסך לא מסתובב, בטלו את נעילת הסיבוב בטלפון.";
-$("rotateNote").after(continueButton);
+$("rotateNote").textContent = "המשחק זמין לרוחב בלבד. אם המסך לא מסתובב, בטלו את נעילת הסיבוב במרכז הבקרה.";
 let orientationHold = false;
 let restoreAudio = false;
-let dismissPortrait = false;
-let orientationPoll;
 let orientationTimers = [];
 rotatePhone.addEventListener("cancel", event => event.preventDefault());
 function syncOrientation() {
-  // Prefer the layout viewport used by the renderer even when media queries lag.
-  const portrait = innerWidth && innerHeight
-    ? phoneInput.matches && innerHeight >= innerWidth
-    : portraitPhone.matches;
-  if (!portrait) dismissPortrait = false;
-  const hold = portrait && !dismissPortrait;
+  // Only unlock when the actual rendering viewport is wider than it is tall.
+  const touch = navigator.maxTouchPoints > 0 || phoneInput.matches;
+  const hold = touch && !(innerWidth > innerHeight && innerHeight > 0);
   if (orientationHold === hold) return false;
   orientationHold = hold;
   mobileReset();
@@ -175,11 +164,9 @@ function syncOrientation() {
   fire = jet = 0;
   if (orientationHold) {
     rotatePhone.showModal();
-    orientationPoll = setInterval(syncOrientation, 400);
     restoreAudio = ac?.state === "running";
     if (restoreAudio) ac.suspend().catch(()=>{});
   } else {
-    clearInterval(orientationPoll);
     rotatePhone.close();
     resize();
     prev = performance.now();
@@ -188,10 +175,6 @@ function syncOrientation() {
   }
   return true;
 }
-continueButton.addEventListener("click", () => {
-  dismissPortrait = true;
-  syncOrientation();
-});
 function checkAfterTurn() {
   syncOrientation();
   orientationTimers.forEach(clearTimeout);
