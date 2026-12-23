@@ -470,6 +470,9 @@ function toggleGrenade(kind) {
   if (selectedGrenade === kind) return cancelGrenade();
   const smoke = kind === "smoke";
   if ((smoke ? smokeCooldown : flashCooldown) > 0) return;
+  for (const [id, control] of held) {
+    if (control === "waterStick" || control === "view") releaseControl(id);
+  }
   fire = jet = 0;
   selectedGrenade = kind;
   marker.visible = true;

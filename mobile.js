@@ -12,6 +12,7 @@ $("hud").insertAdjacentHTML("beforeend", `
  <div id="strip"><button id="halt" aria-label="השהיה">Ⅱ</button>
  <div id="numbers"></div><button id="atlas">מפה</button></div>
  <div id="stick" role="group" aria-label="נהיגה"><i></i></div>
+ <div id="waterStick" role="group" aria-label="כיוון והתזת מים"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C10 5 4 11 4 15a8 8 0 0 0 16 0C20 11 14 5 12 1Z"/><path d="M8 15q0 4 4 4" fill="none" stroke="#168bcf" stroke-width="2" stroke-linecap="round"/></svg></i></div>
  <div id="drive"><button id="spray">ממוקד</button><button id="stopVan">בלם</button><button id="fill">מילוי</button></div>
 </div>`);
 $("tour").insertAdjacentHTML("beforeend",'<button id="leaveMap">חזרה למשחק</button>');
@@ -31,10 +32,31 @@ function mobileStatus(){
     "<div>מים "+Math.ceil(water)+"%　<em>"+(lock?"קירור":"חום "+Math.ceil(heat)+"%")+"</em>　רכב "+Math.ceil(hp)+"%</div>";
   $("fill").disabled = !supply();
 }
+const stickDirection = new T.Vector2();
+const impactPoint = new V();
+function touchAiming() {
+  for (const control of held.values()) if (control === "view" || control === "waterStick") return true;
+  return false;
+}
+function moveWaterStick(x,y){
+  const radius = hypot(x,y);
+  const active = radius > .14;
+  $("cursor").classList.toggle("aiming",active);
+  $("cursor").classList.toggle("waterAim",active);
+  fire = active ? (wideJet ? 2 : 1) : 0;
+  // Invert the isometric projection so the thumb points along the visible street.
+  stickDirection.set(axisX*x + axisZ*y/sine, axisX*y/sine - axisZ*x);
+  stickDirection.setLength(clamp((radius-.14)/.65,0,1));
+}
 function releaseControl(id){
   const control = held.get(id);
   held.delete(id);
-  if (control === "view") {
+  if (control === "view" || control === "waterStick") {
+    if (control === "waterStick") {
+      stickDirection.set(0,0);
+      $("waterStick").firstChild.style.transform = "";
+      $("cursor").classList.remove("waterAim");
+    }
     fire = 0;
     $("cursor").classList.remove("aiming");
   } else if (control === "stick"){
@@ -53,12 +75,13 @@ function bindHold(element, control){
     if(held.get(e.pointerId)!==control) return;
     if(control === "view"){
       onmousemove(e);
-    } else if(control === "stick"){
+    } else if(control === "stick" || control === "waterStick"){
       const box = node.getBoundingClientRect();
       const x = (e.clientX-box.left)/box.width*2-1;
       const y = (e.clientY-box.top)/box.height*2-1;
       const scale = box.width*.29/Math.max(1,Math.hypot(x,y));
       node.firstChild.style.transform = "translate("+x*scale+"px,"+y*scale+"px)";
+      if(control==="waterStick") return moveWaterStick(x,y);
       keys.KeyW=y<-.23; keys.KeyS=y>.23;
       keys.KeyA=x<-.28; keys.KeyD=x>.28;
     }
@@ -67,6 +90,8 @@ function bindHold(element, control){
     if(!touchLayout.matches || mode!=="play" || (element==="view" && e.pointerType==="mouse")) return;
     e.preventDefault();
     if([...held.values()].includes(control)) return;
+    if((control==="view" || control==="waterStick") && touchAiming()) return;
+    if(control==="waterStick" && selectedGrenade) cancelGrenade();
     node.setPointerCapture(e.pointerId);
     held.set(e.pointerId,control);
     move(e);
@@ -78,7 +103,7 @@ function bindHold(element, control){
         $("cursor").classList.add("aiming");
         fire=wideJet?2:1;
       }
-    } else if(control!=="stick") keys[control]=true;
+    } else if(control!=="stick" && control!=="waterStick") keys[control]=true;
   });
   node.addEventListener("pointermove",move);
   for(const event of ["pointerup","pointercancel","lostpointercapture"])
@@ -86,12 +111,13 @@ function bindHold(element, control){
 }
 bindHold("view","view");
 bindHold("stick","stick");
+bindHold("waterStick","waterStick");
 bindHold("stopVan","Space");
 bindHold("fill","KeyR");
 function mobileHelp(){
   menu("איך משחקים",`שמרו על הקו הכחול במשך עשרה גלים. אם ${career.hard?10:30} מפגינים יחצו אותו או שהרכב יושבת, המשמרת תסתיים. מומלץ לסובב את הטלפון לרוחב.
   <dl><dt>נהיגה</dt><dd>גררו את העיגול השמאלי למעלה או למטה לנסיעה, ולצדדים להיגוי. החזיקו בבלם לעצירה.</dd>
-  <dt>התזה</dt><dd>געו בכביש וגררו לכיוון הקהל. שחררו לקירור. עברו בין זרם ממוקד לרחב בכפתור מימין. אפשר לנהוג ולהתיז יחד.</dd>
+  <dt>התזה</dt><dd>גררו את הג׳ויסטיק הכחול לכיוון הקהל כדי להתיז. ככל שתגררו רחוק יותר, הטווח יגדל. אפשר גם לגעת ישירות בכביש. שחררו לקירור. עברו בין זרם ממוקד לרחב בכפתור מימין. אפשר לנהוג ולהתיז יחד.</dd>
   <dt>פקודות</dt><dd>הפעילו כריזה, סירנה ותגבורת בסרגל התחתון. לחצו שוב על שוטרים לנסיגה. בחרו רימון וגעו בכביש להטלה או שוב בכפתור לביטול.</dd>
   <dt>אספקה</dt><dd>סעו לאזור הירוק מאחורי הקו והחזיקו במילוי כדי לחדש מים ולתקן את הרכב.</dd>
   <dt>מפה</dt><dd>פתחו את המפה וגררו כדי לאתר את התחנה. המשחק ייעצר עד החזרה לזירה.</dd></dl>`,[["חזרה",back]]);

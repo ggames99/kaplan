@@ -544,11 +544,21 @@ function pump(dt) {
   ray.ray.intersectPlane(floor, aim);
   let X = base.x - 0.87 * truckSize * sin(yaw),
     Z = base.z - 0.87 * truckSize * cos(yaw),
-    a = atan2(X - aim.x, Z - aim.z);
+    maxReach = fire === 2 ? 19 : 31;
+  const analog = stickDirection.lengthSq() > 0;
+  if (analog) {
+    const scale = maxReach - 4 + 4 / stickDirection.length();
+    aim.set(X + stickDirection.x * scale, 0, Z + stickDirection.y * scale);
+  }
+  const a = atan2(X - aim.x, Z - aim.z);
   gun.rotation.y += diff(a - yaw, gun.rotation.y) * min(1, dt * 20);
   let dir = gun.rotation.y + yaw,
     wide = fire === 2,
-    L = clamp(hypot(aim.x - X, aim.z - Z), 4, wide ? 19 : 31);
+    L = clamp(hypot(aim.x - X, aim.z - Z), 4, maxReach);
+  if (analog) {
+    impactPoint.set(X - sin(dir)*L, 0, Z - cos(dir)*L).project(cam);
+    mouse.set(impactPoint.x, impactPoint.y);
+  }
   jet = fire && !lock && water > 0 ? fire : 0;
   barrel.rotation.x = Math.atan((truckSize * 0.88) / L);
   barrel.position.z = jet ? 0.075 * sin(clock * 43) : 0;

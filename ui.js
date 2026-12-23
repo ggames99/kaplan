@@ -487,7 +487,7 @@ onblur = () => {
 };
 oncontextmenu = (e) => e.preventDefault();
 onmousemove = (e) => {
-  if (e.type === "mousemove" && [...held.values()].includes("view")) return;
+  if (e.type === "mousemove" && touchAiming()) return;
   if (!dragging && $("orders").contains(e.target)) return;
   if (dragging) {
     shiftU -= (e.movementX * cam.top * 2) / innerHeight;
@@ -503,6 +503,7 @@ onmousemove = (e) => {
   );
 };
 $("view").onmousedown = (e) => {
+  if (touchAiming()) return;
   if ((mode === "play" || mode === "map") && e.button === 1) {
     e.preventDefault();
     dragging = true;
@@ -520,7 +521,7 @@ $("view").onmousedown = (e) => {
   }
 };
 onmouseup = () => {
-  if ([...held.values()].includes("view")) return;
+  if (touchAiming()) return;
   fire = 0;
   dragging = false;
 };

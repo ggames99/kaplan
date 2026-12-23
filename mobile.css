@@ -30,10 +30,16 @@
  #hud #orders #autoPolice{order:8;color:var(--gold)}
  #hud #orders button output{margin:0;font-size:11px}
  #hud #orders button svg{height:17px;width:18px;flex:none}
- #stick,#drive{position:absolute;bottom:calc(var(--dock) + 14px);pointer-events:auto}
- #stick{left:15px;width:clamp(88px,26vh,122px);aspect-ratio:1;border:2px solid #cfeaff99;background:radial-gradient(#162f4780,#08111fd4);border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 5px #ffffff10;touch-action:none}
- #stick i{width:43%;height:43%;border-radius:50%;background:radial-gradient(circle at 45% 30%,#ffdd93,#d28a24);border:2px solid #ffe2a5;pointer-events:none}
- #drive{right:8px;display:grid;grid-template-columns:repeat(2,49px);gap:4px}
+ #stick,#waterStick,#drive{position:absolute;bottom:calc(var(--dock) + 14px);pointer-events:auto}
+ #stick{left:15px}
+ #stick,#waterStick{width:clamp(88px,26vh,122px);aspect-ratio:1;border:2px solid #cfeaff99;background:radial-gradient(#162f4780,#08111fd4);border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 5px #ffffff10;touch-action:none}
+ #stick i,#waterStick i{width:43%;height:43%;border-radius:50%;background:radial-gradient(circle at 45% 30%,#ffdd93,#d28a24);border:2px solid #ffe2a5;pointer-events:none}
+ #waterStick{right:15px;border-color:#6fdbff;background:radial-gradient(#154d7280,#071729ed)}
+ #waterStick i{display:grid;place-items:center;border-color:#b9f5ff;background:radial-gradient(circle at 45% 30%,#68eaff,#0877c7)}
+ #waterStick svg{width:60%;height:60%;fill:#efffff}
+ #hud #cursor.waterAim{border-color:#93efff;width:20px;height:20px;box-shadow:0 0 4px #051222}
+ #hud #cursor.waterAim:after{background:#87f4ff}
+ #drive{right:calc(27px + clamp(88px,26vh,122px));display:grid;grid-template-columns:repeat(2,49px);gap:4px}
  #mobile #spray{grid-column:span 2;color:#8ee4ff}
  #leaveMap{display:flex;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);padding:0 18px}
  #hud #face{width:38px;height:38px}
