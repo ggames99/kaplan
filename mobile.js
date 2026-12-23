@@ -144,13 +144,30 @@ $("view").addEventListener("lostpointercapture",e=>{
 
 // Keep the existing menu, map or game state, including a manual pause.
 const portraitPhone = matchMedia("(orientation: portrait) and (pointer: coarse), (orientation: portrait) and (hover: none) and (max-width: 960px)");
+const phoneInput = matchMedia("(pointer: coarse), (hover: none) and (max-width: 960px)");
 const rotatePhone = $("rotatePhone");
+const continueButton = document.createElement("button");
+continueButton.id = "continueGame";
+continueButton.type = "button";
+continueButton.textContent = "המשך למשחק";
+continueButton.style.cssText = "display:block;margin:12px auto 0;padding:8px 20px;min-height:44px;width:auto;border:0;border-radius:8px;background:#ffbc18;color:#08111d;font:700 17px Heebo,Arial;touch-action:manipulation";
+$("rotateNote").textContent = "מומלץ לשחק לרוחב. אם המסך לא מסתובב, בטלו את נעילת הסיבוב בטלפון.";
+$("rotateNote").after(continueButton);
 let orientationHold = false;
 let restoreAudio = false;
+let dismissPortrait = false;
+let orientationPoll;
+let orientationTimers = [];
 rotatePhone.addEventListener("cancel", event => event.preventDefault());
 function syncOrientation() {
-  if (orientationHold === portraitPhone.matches) return;
-  orientationHold = portraitPhone.matches;
+  // Prefer the layout viewport used by the renderer even when media queries lag.
+  const portrait = innerWidth && innerHeight
+    ? phoneInput.matches && innerHeight >= innerWidth
+    : portraitPhone.matches;
+  if (!portrait) dismissPortrait = false;
+  const hold = portrait && !dismissPortrait;
+  if (orientationHold === hold) return false;
+  orientationHold = hold;
   mobileReset();
   panOrigin = null;
   keys = {};
@@ -158,20 +175,35 @@ function syncOrientation() {
   fire = jet = 0;
   if (orientationHold) {
     rotatePhone.showModal();
+    orientationPoll = setInterval(syncOrientation, 400);
     restoreAudio = ac?.state === "running";
     if (restoreAudio) ac.suspend().catch(()=>{});
   } else {
+    clearInterval(orientationPoll);
     rotatePhone.close();
     resize();
     prev = performance.now();
     if (restoreAudio) ac.resume().catch(()=>{});
     restoreAudio = false;
   }
+  return true;
 }
-portraitPhone.addEventListener("change", syncOrientation);
-onresize = () => {
+continueButton.addEventListener("click", () => {
+  dismissPortrait = true;
   syncOrientation();
-  if (!orientationHold) resize();
+});
+function checkAfterTurn() {
+  syncOrientation();
+  orientationTimers.forEach(clearTimeout);
+  orientationTimers = [100, 350, 850].map(delay => setTimeout(syncOrientation, delay));
+}
+portraitPhone.addEventListener("change", checkAfterTurn);
+window.addEventListener("orientationchange", checkAfterTurn);
+window.addEventListener("pageshow", checkAfterTurn);
+window.visualViewport?.addEventListener("resize", checkAfterTurn);
+document.addEventListener("visibilitychange", checkAfterTurn);
+onresize = () => {
+  if (!syncOrientation() && !orientationHold) resize();
 };
 syncOrientation();
 
